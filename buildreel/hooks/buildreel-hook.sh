@@ -148,23 +148,10 @@ pending=$(logs | perl -ne '
 # commit last asked for the receipt, the recordings when last seen, the motion edits when the last update went, the
 # real work at the last receipt and at the last commit ask, and whether an ask is being held while work runs.
 # A chat that's resumed (or compacted) keeps what it did so far; only the project's look is taken again.
-# Posting days (the ones picked on the phone, which tokens-hook.sh keeps in $state/posting-days; Tue / Thu / Sat until
-# then; BUILDREEL_POSTING_DAYS as ISO weekdays, 1 = Monday, wins):
-# on the first chat of such a day in this project, Claude makes one carousel after the first finished task, without a
-# "want a post?" question (Silas, vision Q43: no question card; the chat card and a phone notification say it's ready).
-if [ "$mode" = start ]; then
-  dow=${BUILDREEL_TODAY:-$(date +%u)}
-  days=${BUILDREEL_POSTING_DAYS:-$(tr -cd '1-7 ' < "$state/posting-days" 2>/dev/null)}
-  case " ${days:-2 4 6} " in *" $dow "*)
-    key=$(printf '%s' "$root" | shasum | cut -c1-12); mark="$state/posting-$key-$(date +%Y-%m-%d)"
-    if [ ! -f "$mark" ]; then
-      : > "$mark"
-      day=$(echo "Monday Tuesday Wednesday Thursday Friday Saturday Sunday" | cut -d' ' -f"$dow")
-      name=$(basename "$root" | sed 's/[\\"]//g')
-      printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Buildreel: today is %s, one of the person'"'"'s posting days. Once in this chat, right after you finish the first thing they ask for (never before it or instead of it), make one carousel for project \\"%s\\" without asking first: get_catalog for the project, then make_post with type recap from its best updates (a headline a stranger who might use the app would stop for, card_headlines, captions for instagram and tiktok). The chat card and a phone notification tell them it is ready, and nothing posts until they tap Post on their phone. Never ask whether they want a post or a video. Skip it if the catalog has fewer than 2 updates with pictures."}}\n' "$day" "$name"
-    fi ;;
-  esac
-fi
+# Posting days: the plugin no longer asks for a carousel at the start of a posting day (plugin 0.17.0, 2026-12-08).
+# A carousel is a marketing post a stranger would swipe without knowing it's for an app, never a tour of what was
+# built (Silas, 2026-12-06: "Carousels are marketing, not a build log"), and Claude never makes one unasked. The days
+# picked on the phone are still cached by tokens-hook.sh for when a posting-day prompt that fits that rule exists.
 if [ "$mode" = start ] && [ -s "$file" ]; then
   sed -i.bak "s/^[^ ]*/$now/" "$file" 2>/dev/null; rm -f "$file.bak"
   exit 0

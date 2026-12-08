@@ -414,22 +414,22 @@ printf '{"v":1,"stopped":true}' > "$work/key"; touch -t 202601010000 "$work/tsta
 check "a Mac the person stopped is not asked again" "$(trun t2)" ""
 check "and sends nothing" "$(sleep 3; counted)" "2"
 
-# Posting days (look B, 2026-11-21): the first chat of a posting day in a project asks for one carousel, never a question.
+# Posting days (plugin 0.17.0, 2026-12-08): no chat is told to make a carousel on a posting day any more. A carousel is
+# a marketing post, never a tour of what was built (CLAUDE.md "Carousels are marketing"), and nothing is made unasked.
 repo pd
-ctx() { printf '{"session_id":"%s","transcript_path":"x","cwd":"%s"}' "$1" "$work/pd" | BUILDREEL_TODAY=$2 "$hook" start | python3 -c 'import json,sys; t=sys.stdin.read(); print(json.loads(t)["hookSpecificOutput"]["additionalContext"] if t.strip() else "")'; }
+ctx() { printf '{"session_id":"%s","transcript_path":"x","cwd":"%s"}' "$1" "$work/pd" | BUILDREEL_TODAY=$2 "$hook" start; }
 printf '## Buildreel\n' > "$work/pd/CLAUDE.md"
 check "not a posting day: nothing" "$(ctx pd1 5)" ""
-check "a posting day: one carousel, made without a question" "$(ctx pd2 2 | grep -c 'today is Tuesday.*make_post with type recap.*Never ask whether they want a post or a video')" "1"
-check "only once that day in that project" "$(ctx pd3 2)" ""
-repo pe; printf '## Buildreel\n' > "$work/pe/CLAUDE.md"
-check "the person's own days win" "$(printf '{"session_id":"pd4","transcript_path":"x","cwd":"%s"}' "$work/pe" | BUILDREEL_TODAY=6 BUILDREEL_POSTING_DAYS="6" "$hook" start | grep -c Saturday)" "1"
-
-# The days picked on the phone (cached by tokens-hook.sh from GET /days) replace the default Tue / Thu / Sat.
-repo pg; printf '## Buildreel\n' > "$work/pg/CLAUDE.md"
-check "Saturday is a default posting day now" "$(printf '{"session_id":"pg1","transcript_path":"x","cwd":"%s"}' "$work/pg" | BUILDREEL_TODAY=6 "$hook" start | grep -c 'today is Saturday')" "1"
+check "a default posting day (Tuesday): nothing either" "$(ctx pd2 2)" ""
+check "never orders a recap post at session start" "$(ctx pd3 2 | grep -cE 'make_post|carousel')" "0"
 repo pf; printf '## Buildreel\n' > "$work/pf/CLAUDE.md"; printf '1 3 5\n' > "$BUILDREEL_HOOK_STATE/posting-days"
-pdays() { printf '{"session_id":"%s","transcript_path":"x","cwd":"%s"}' "$1" "$work/pf" | BUILDREEL_TODAY=$2 "$hook" start | grep -c "today is $3"; }
-check "the phone's days: Monday is one" "$(pdays pf1 1 Monday)" "1"
-check "the phone's days: Tuesday no longer is" "$(pdays pf2 2 Tuesday)" "0"
+check "a posting day picked on the phone: nothing" "$(printf '{"session_id":"pf1","transcript_path":"x","cwd":"%s"}' "$work/pf" | BUILDREEL_TODAY=1 "$hook" start)" ""
 rm -f "$BUILDREEL_HOOK_STATE/posting-days"
+# The "Set up Buildreel" skill (plugin 0.17.0): with no Buildreel connector in the chat, one sentence: the phone's line goes
+# into Terminal, then a new chat.
+skill="$(dirname "$hook")/../skills/setup-buildreel/SKILL.md"
+check "the setup skill is in the plugin" "$(head -n 1 "$skill" 2>/dev/null)" "---"
+check "it is named and says when to use it" "$(grep -cE '^name: setup-buildreel$|^description: Use when the person asks to set up' "$skill")" "2"
+check "its answer: the phone's line into Terminal, then a new chat" "$(grep -c 'into Terminal on this Mac (not into this chat), press Return,' "$skill")" "1"
+check "and it never installs anything itself" "$(grep -c 'never try to install it yourself' "$skill")" "1"
 echo; [ $fails -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

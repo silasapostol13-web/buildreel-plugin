@@ -4,13 +4,13 @@
     "name": "Buildreel"
   },
   "metadata": {
-    "description": "Buildreel's Claude Code plugin: build-in-public updates sent automatically."
+    "description": "Buildreel's Claude Code plugin: marketing on autopilot for the app you're building. Nothing posts until you say so."
   },
   "plugins": [
     {
       "name": "buildreel",
       "source": "./buildreel",
-      "description": "Sends a Buildreel update at the end of each work session, without being asked."
+      "description": "Sends what Claude sees while you build (screenshots, short clips of your app) to the Buildreel app on your phone, where they become posts and videos."
     }
   ]
 }

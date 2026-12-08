@@ -46,7 +46,7 @@ Then, in the project you're building, tell Claude Code "set up Buildreel".
 **Just the plugin, by hand:**
 
 ```bash
-claude plugin marketplace add silasapostol13-web/buildreel-plugin && claude plugin install buildreel@buildreel
+claude plugin marketplace add https://buildreel.app/marketplace.json && claude plugin install buildreel@buildreel
 ```
 
 The plugin needs the Buildreel connector. If you use Claude Code with a Claude account, add it at
