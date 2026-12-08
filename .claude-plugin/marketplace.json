@@ -10,7 +10,7 @@
     {
       "name": "buildreel",
       "source": "./buildreel",
-      "description": "Sends what Claude sees while you build (screenshots, short clips of your app) to the Buildreel app on your phone, where they become posts and videos."
+      "description": "Works with the Buildreel iPhone app: when your app's screen changes, Claude sends a screenshot or a few seconds' clip of it (never your code) to your phone, where Buildreel turns them into posts and videos you approve."
     }
   ]
 }
